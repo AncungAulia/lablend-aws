@@ -26,4 +26,4 @@ Log mencatat waktu UTC. Baris dari `tests/watch.sh` memakai waktu lokal WIB (UTC
 3. **`docker kill` dan `docker stop` tidak memicu restart otomatis.** Docker menganggapnya perintah manual. Crash yang sebenarnya disimulasikan dengan `kill -9` pada PID proses dari host.
 4. **Sandbox melarang `autoscaling:StartInstanceRefresh`.** Penggantinya `scripts/rolling-update.sh`, yang mengganti instance satu per satu lewat `terminate-instance-in-auto-scaling-group` dan menunggu semua target sehat sebelum lanjut.
 
-Screenshot console AWS dan UI ada di video demo.
+Screenshot console AWS dan UI ada di video demo: https://youtu.be/rmPlAvXlV9E

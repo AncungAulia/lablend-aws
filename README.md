@@ -10,7 +10,7 @@ Lanjutan dari Week 12: [`cc-week12-equipment-loan-api`](https://github.com/Ancun
 | Infrastructure as Code | Satu template CloudFormation, [`infra/lablend.yaml`](infra/lablend.yaml) |
 | Aplikasi | 3 container per instance: `web` (nginx), `loan-service` dan `equipment-service` (Python 3.12, Flask, gunicorn) |
 | Database | Amazon RDS for PostgreSQL 16 |
-| Video demo | *(tautan video ditambahkan setelah rekaman)* |
+| Video demo | [youtu.be/rmPlAvXlV9E](https://youtu.be/rmPlAvXlV9E) (4:27) |
 
 ## Arsitektur (as-built)
 
