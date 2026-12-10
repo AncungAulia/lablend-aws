@@ -5,6 +5,7 @@ Talks to equipment-service over HTTP to check availability and to keep the
 equipment status in step with the loan.
 
 Routes
+    GET    /loans/health/live     -> liveness (no DB), used by the load balancer
     GET    /loans/health        -> health check (DB; equipment-service reported, not required)
     POST   /loans               -> create a loan (equipment must be AVAILABLE)
     GET    /loans[?status=]     -> list loans
@@ -97,7 +98,7 @@ def create_app():
 
     @app.before_request
     def _schema():
-        if request.path != "/loans/health":
+        if not request.path.startswith("/loans/health"):
             ensure_schema()
 
     @app.after_request
@@ -137,6 +138,12 @@ def create_app():
         with db.get_conn() as conn:
             row = conn.execute('SELECT * FROM loans WHERE "loanId" = %s', (uid,)).fetchone()
         return row
+
+    @app.get("/loans/health/live")
+    def liveness():
+        # Used by the ALB target group and therefore by Auto Scaling: it only proves the
+        # process answers. A database outage must not make Auto Scaling replace healthy instances.
+        return jsonify(status="alive", service=SERVICE)
 
     @app.get("/loans/health")
     def health():

@@ -201,9 +201,9 @@ Resources:
       Protocol: HTTP
       Port: 8080
       TargetType: instance
-      HealthCheckPath: /loans/health
-      HealthCheckIntervalSeconds: 10
-      HealthCheckTimeoutSeconds: 5
+      HealthCheckPath: /loans/health/live
+      HealthCheckIntervalSeconds: 5
+      HealthCheckTimeoutSeconds: 3
       HealthyThresholdCount: 2
       UnhealthyThresholdCount: 2
       Matcher: { HttpCode: "200" }
@@ -218,9 +218,9 @@ Resources:
       Protocol: HTTP
       Port: 8081
       TargetType: instance
-      HealthCheckPath: /equipment/health
-      HealthCheckIntervalSeconds: 10
-      HealthCheckTimeoutSeconds: 5
+      HealthCheckPath: /equipment/health/live
+      HealthCheckIntervalSeconds: 5
+      HealthCheckTimeoutSeconds: 3
       HealthyThresholdCount: 2
       UnhealthyThresholdCount: 2
       Matcher: { HttpCode: "200" }
@@ -236,8 +236,8 @@ Resources:
       Port: 8082
       TargetType: instance
       HealthCheckPath: /
-      HealthCheckIntervalSeconds: 10
-      HealthCheckTimeoutSeconds: 5
+      HealthCheckIntervalSeconds: 5
+      HealthCheckTimeoutSeconds: 3
       HealthyThresholdCount: 2
       UnhealthyThresholdCount: 2
       Matcher: { HttpCode: "200" }

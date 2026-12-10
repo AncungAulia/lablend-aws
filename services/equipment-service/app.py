@@ -2,6 +2,7 @@
 equipment-service: LabLend equipment catalog (Flask + PostgreSQL).
 
 Routes
+    GET    /equipment/health/live     -> liveness (no DB), used by the load balancer
     GET    /equipment/health          -> health check (includes DB)
     POST   /equipment                 -> add equipment
     GET    /equipment[?status=]       -> list equipment
@@ -74,7 +75,7 @@ def create_app():
 
     @app.before_request
     def _schema():
-        if request.path != "/equipment/health":
+        if not request.path.startswith("/equipment/health"):
             ensure_schema()
 
     @app.after_request
@@ -99,6 +100,12 @@ def create_app():
         with db.get_conn() as conn:
             row = conn.execute('SELECT * FROM equipment WHERE "equipmentId" = %s', (uid,)).fetchone()
         return to_json(row) if row else None
+
+    @app.get("/equipment/health/live")
+    def liveness():
+        # Used by the ALB target group and therefore by Auto Scaling: it only proves the
+        # process answers. A database outage must not make Auto Scaling replace healthy instances.
+        return jsonify(status="alive", service=SERVICE)
 
     @app.get("/equipment/health")
     def health():

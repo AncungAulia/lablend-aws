@@ -204,6 +204,16 @@ def test_health_reports_equipment_down_but_stays_200(client, equipment, monkeypa
     assert res.get_json()["equipmentService"] == "unavailable"
 
 
+def test_liveness_does_not_touch_the_database(client, monkeypatch):
+    def boom():
+        raise db.DatabaseUnavailable("refused")
+
+    monkeypatch.setattr(db, "get_conn", boom)
+    res = client.get("/loans/health/live")
+    assert res.status_code == 200
+    assert res.get_json() == {"status": "alive", "service": "loan-service"}
+
+
 def test_db_down_returns_503(client, monkeypatch):
     def boom():
         raise db.DatabaseUnavailable("refused")
