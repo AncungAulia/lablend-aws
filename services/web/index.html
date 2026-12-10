@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LabLend</title>
+  <meta name="description" content="LabLend, sistem peminjaman alat laboratorium kampus">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23004266'/%3E%3Cpath d='M10 8v16h12' stroke='%23FFD100' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Lewati ke konten</a>
+
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <h1 class="brand-name">LabLend</h1>
+        <p class="brand-tagline">Peminjaman alat laboratorium kampus</p>
+      </div>
+      <p class="served-by" id="served-by" hidden>
+        <span class="served-by-label">Dilayani</span>
+        <code id="served-by-id"></code>
+      </p>
+    </div>
+    <nav class="tabs container" aria-label="Menu utama">
+      <a class="tab" href="#peminjaman" data-tab="peminjaman">Peminjaman</a>
+      <a class="tab" href="#alat" data-tab="alat">Alat</a>
+    </nav>
+  </header>
+
+  <main id="main" class="container main">
+    <!-- Peminjaman -->
+    <section class="view" id="view-peminjaman" aria-labelledby="loan-list-title" hidden>
+      <div class="layout">
+        <section class="card form-card" aria-labelledby="loan-form-title">
+          <h2 class="card-title" id="loan-form-title">Pinjam alat</h2>
+          <form id="loan-form" novalidate>
+            <div class="field">
+              <label for="loan-equipment">Alat</label>
+              <select id="loan-equipment" name="equipmentId" required>
+                <option value="">Memuat daftar alat…</option>
+              </select>
+              <p class="hint" id="loan-equipment-hint">Hanya alat yang sedang tersedia yang bisa dipilih.</p>
+              <p class="field-error" id="loan-equipment-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="loan-borrower">Nama peminjam</label>
+              <input id="loan-borrower" name="borrowerName" type="text" maxlength="200" autocomplete="name" required>
+              <p class="field-error" id="loan-borrower-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="loan-niu">NIU</label>
+              <input id="loan-niu" name="borrowerId" type="text" inputmode="numeric" maxlength="50" required>
+              <p class="field-error" id="loan-niu-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="loan-due">Tanggal kembali</label>
+              <input id="loan-due" name="dueDate" type="date" required>
+              <p class="field-error" id="loan-due-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="loan-notes">Catatan <span class="optional">(opsional)</span></label>
+              <textarea id="loan-notes" name="notes" rows="2" maxlength="500"></textarea>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">
+              <span class="btn-label">Simpan peminjaman</span>
+            </button>
+          </form>
+        </section>
+
+        <section class="card list-card">
+          <div class="card-head">
+            <h2 class="card-title" id="loan-list-title">Daftar peminjaman</h2>
+          </div>
+          <div class="list-region" id="loan-list" aria-live="polite"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Alat -->
+    <section class="view" id="view-alat" aria-labelledby="equipment-list-title" hidden>
+      <div class="layout">
+        <section class="card form-card" aria-labelledby="equipment-form-title">
+          <h2 class="card-title" id="equipment-form-title">Tambah alat</h2>
+          <form id="equipment-form" novalidate>
+            <div class="field">
+              <label for="equipment-name">Nama alat</label>
+              <input id="equipment-name" name="name" type="text" maxlength="200" required>
+              <p class="hint">Contoh, Proyektor Epson EB-X51</p>
+              <p class="field-error" id="equipment-name-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="equipment-category">Kategori</label>
+              <input id="equipment-category" name="category" type="text" maxlength="200" list="category-options" required>
+              <datalist id="category-options">
+                <option value="Proyektor"></option>
+                <option value="Kamera"></option>
+                <option value="Laptop"></option>
+                <option value="Mikrofon"></option>
+              </datalist>
+              <p class="field-error" id="equipment-category-error" hidden></p>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">
+              <span class="btn-label">Simpan alat</span>
+            </button>
+          </form>
+        </section>
+
+        <section class="card list-card">
+          <div class="card-head">
+            <h2 class="card-title" id="equipment-list-title">Daftar alat</h2>
+          </div>
+          <div class="list-region" id="equipment-list" aria-live="polite"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+  <dialog class="confirm" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+    <form method="dialog" class="confirm-inner">
+      <h2 class="confirm-title" id="confirm-title"></h2>
+      <p class="confirm-body" id="confirm-body"></p>
+      <div class="confirm-actions">
+        <button class="btn btn-danger" id="confirm-ok" value="ok" type="button">
+          <span class="btn-label"></span>
+        </button>
+        <button class="btn btn-secondary" id="confirm-cancel" value="cancel" type="button">Batal</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
