@@ -1,0 +1,20 @@
+# T8 failure: loan-service crashes (process killed with SIGKILL) on one instance, 2026-12-10 11:27 UTC
+The container's main process is killed from the host, like a crash. Docker's restart policy 'always' should bring it back.
+Command e41dab8d-12f3-409d-8605-972aff0df374 sent: echo "restarts before: $(docker inspect -f "{{.RestartCount}}" loan-service)"; PID=$(docker inspect -f "{{.State.Pid}}" loan-service); echo "kill -9 $PID (gunicorn master of loan-service)"; kill -9 "$PID"; sleep 1; docker ps -a --filter name=loan-service --format "1 s later: {{.Names}} {{.Status}}"; sleep 6; docker ps --filter name=loan-service --format "7 s later: {{.Names}} {{.Status}}"; echo "restarts after: $(docker inspect -f "{{.RestartCount}}" loan-service)"; echo "local health: $(curl -s localhost:8080/loans/health)"
+
+----- i-0f2671ccb2633894a
+Success	restarts before: 0
+kill -9 30578 (gunicorn master of loan-service)
+1 s later: loan-service Up Less than a second
+7 s later: loan-service Up 6 seconds
+restarts after: 1
+local health: {"status":"ok","service":"loan-service","db":"ok","equipmentService":"ok"}
+	
+
+Through the ALB during and after the crash:
+  GET /loans -> 200
+  GET /loans -> 200
+  GET /loans -> 200
+  GET /loans -> 200
+  GET /loans -> 200
+  GET /loans -> 200

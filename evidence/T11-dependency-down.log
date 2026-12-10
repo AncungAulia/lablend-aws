@@ -1,0 +1,32 @@
+# T11 failure: equipment-service stopped on every instance, 2026-12-10 11:28 UTC
+Command 4712c5b4-62c1-4fc8-8e65-eb0c43cdd27b sent: docker stop equipment-service
+
+----- i-014a8bb306451fa27
+Success	equipment-service
+	
+
+----- i-0f2671ccb2633894a
+Success	equipment-service
+	
+
+With equipment-service down:
+POST /loans        -> {"message":"equipment-service is unavailable, please retry"}
+ HTTP 503
+GET /loans         -> HTTP 200  (reads still work)
+GET /loans/health  -> {"status":"ok","service":"loan-service","db":"ok","equipmentService":"unavailable"}
+
+Start equipment-service again:
+Command 09736885-4055-4033-9d44-f326e665b7d9 sent: docker start equipment-service
+
+----- i-014a8bb306451fa27
+Success	equipment-service
+	
+
+----- i-0f2671ccb2633894a
+Success	equipment-service
+	
+
+After recovery:
+GET /equipment     -> HTTP 200
+GET /loans/health  -> {"status":"ok","service":"loan-service","db":"ok","equipmentService":"ok"}
+GET /loans/health  -> {"status":"ok","service":"loan-service","db":"ok","equipmentService":"ok"}

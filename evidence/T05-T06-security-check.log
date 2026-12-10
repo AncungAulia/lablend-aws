@@ -1,0 +1,41 @@
+# T5/T6 security check, 2026-12-10 11:21 UTC, run from outside the VPC (laptop)
+LabLend security check, stack lablend (us-east-1)
+
+1. Public entry point is only the load balancer
+  PASS  ALB answers http://lablend-alb-1530551600.us-east-1.elb.amazonaws.com/loans/health with 200
+  PASS  EC2 54.159.72.114 port 22 blocked from the internet
+  PASS  EC2 54.159.72.114 port 8080 blocked from the internet
+  PASS  EC2 54.159.72.114 port 8081 blocked from the internet
+  PASS  EC2 54.159.72.114 port 8082 blocked from the internet
+  PASS  EC2 3.215.117.84 port 22 blocked from the internet
+  PASS  EC2 3.215.117.84 port 8080 blocked from the internet
+  PASS  EC2 3.215.117.84 port 8081 blocked from the internet
+  PASS  EC2 3.215.117.84 port 8082 blocked from the internet
+  PASS  RDS lablend-db.cixoreqqlrec.us-east-1.rds.amazonaws.com:5432 not reachable from the internet
+
+2. Security group rules
+        lablend-db-sg (sg-0ae64aef83210706f) inbound
+          tcp	5432	5432		sg-08f55a219d5c1425e
+  PASS  lablend-db-sg has no rule open to 0.0.0.0/0
+        lablend-alb-sg (sg-05467c333f19068d0) inbound
+          tcp	80	80	0.0.0.0/0	
+  PASS  lablend-alb-sg opens only port 80 to 0.0.0.0/0 (load balancer)
+        lablend-app-sg (sg-08f55a219d5c1425e) inbound
+          tcp	8080	8082		sg-05467c333f19068d0
+  PASS  lablend-app-sg has no rule open to 0.0.0.0/0
+
+3. Database configuration
+  PASS  RDS PubliclyAccessible = false
+  PASS  RDS StorageEncrypted = true
+  PASS  DB password stored as SSM SecureString (/lablend/db-password)
+
+4. Instance configuration
+  PASS  IMDSv2 required (HttpTokens = required)
+  PASS  No SSH key pair on instances (admin access via SSM Session Manager)
+  PASS  Instances use IAM role via LabInstanceProfile (no access keys)
+
+5. Secrets in the repository
+  PASS  No AWS keys, session tokens or private keys in tracked files (37 files)
+  PASS  No AWS keys or private keys anywhere in git history (8 commits)
+
+Result: 21 passed, 0 failed

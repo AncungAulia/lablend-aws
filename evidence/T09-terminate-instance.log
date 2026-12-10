@@ -1,0 +1,18 @@
+# T9 failure: terminate one instance while traffic flows, 2026-12-10 11:30:29 UTC
+Data before: equipment: "count":5  loans: "count":2  loanIds: 6a461c17 7dc4e6a7 
+Instances before:
+i-014a8bb306451fa27	us-east-1b	InService	Healthy
+i-0f2671ccb2633894a	us-east-1a	InService	Healthy
+
+11:30:36 UTC terminating i-0f2671ccb2633894a (us-east-1a)
+i-0f2671ccb2633894a	shutting-down
+
+11:34:44 UTC replacement healthy. Instances now:
+i-014a8bb306451fa27	us-east-1b	InService	Healthy
+i-053d5324a3a3218be	us-east-1a	InService	Healthy
+Data after replacement: equipment: "count":5  loans: "count":2  loanIds: 6a461c17 7dc4e6a7 
+
+ASG activity:
+2026-12-10T11:32:12.495000+00:00	Launching a new EC2 instance: i-053d5324a3a3218be	At 2026-12-10T11:32:10Z an instance was launched in response to an unhealthy instance needing to be replaced.
+2026-12-10T11:32:10.565000+00:00	Terminating EC2 instance: i-0f2671ccb2633894a	At 2026-12-10T11:32:10Z an instance was taken out of service in response to an EC2 health check indicating it has been terminated or stopped.
+None

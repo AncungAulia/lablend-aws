@@ -1,0 +1,22 @@
+# T10 failure: reboot the RDS instance while traffic flows (watch log: T09-T04-watch.log), 2026-12-10 11:35:18 UTC
+Data before: equipment: "count":5  loans: "count":2  loanIds: 6a461c17 7dc4e6a7 
+11:35:20 UTC reboot-db-instance lablend-db
+rebooting
+11:36:23 UTC RDS status back to 'available' (control plane)
+
+Requests through the ALB around the reboot (local time WIB = UTC+7, from T09-T04-watch.log):
+18:35:22   200    i-014a8bb306451fa27    0.559694s
+18:35:25   200    i-053d5324a3a3218be    0.570345s
+18:35:28   200    i-014a8bb306451fa27    0.573812s
+18:35:31   200    i-053d5324a3a3218be    0.656415s
+18:35:34   503    i-014a8bb306451fa27    0.527793s  <-- not OK
+18:35:37   503    i-014a8bb306451fa27    0.532563s  <-- not OK
+18:35:41   503    i-053d5324a3a3218be    0.578451s  <-- not OK
+18:35:44   200    i-014a8bb306451fa27    0.821758s
+18:35:48   200    i-053d5324a3a3218be    0.563150s
+18:35:51   200    i-014a8bb306451fa27    0.546123s
+18:35:54   200    i-053d5324a3a3218be    0.544376s
+
+Data after: equipment: "count":5  loans: "count":2  loanIds: 6a461c17 7dc4e6a7 
+Auto Scaling replaced no instance during the reboot (last activity 11:32 UTC, from T9).
+Result: about 10 s of HTTP 503 with a JSON message (no 500, no crash), then the app reconnected by itself; no data lost.

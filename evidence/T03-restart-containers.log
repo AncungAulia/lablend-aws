@@ -1,0 +1,29 @@
+# T3 persistence: restart every container on every instance, 2026-12-10 11:24 UTC
+
+Before:
+equipment: "count":5  loans: "count":2  loanIds: 6a461c17 7dc4e6a7 
+
+Restart (SSM Run Command on all instances):
+Command 491c3abd-06b5-4d80-93c0-cd23e0c18701 sent: docker restart equipment-service loan-service web && docker ps --format "{{.Names}} {{.Status}}"
+
+----- i-0f2671ccb2633894a
+Success	equipment-service
+loan-service
+web
+web Up Less than a second
+loan-service Up 1 second
+equipment-service Up 2 seconds
+	
+
+----- i-0ea1ce56a1adaf98f
+Success	equipment-service
+loan-service
+web
+web Up Less than a second
+loan-service Up 1 second
+equipment-service Up 2 seconds
+	
+
+After:
+equipment: "count":5  loans: "count":2  loanIds: 6a461c17 7dc4e6a7 
+Health: {"status":"ok","service":"loan-service","db":"ok","equipmentService":"ok"}

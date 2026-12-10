@@ -1,0 +1,49 @@
+# T1 API test, 2026-12-10 11:19 UTC, stack lablend, us-east-1
+LabLend API test against http://lablend-alb-1530551600.us-east-1.elb.amazonaws.com
+
+1. Health
+  PASS  GET /loans/health                                          200  [i-0ea1ce56a1adaf98f]
+  PASS  GET /equipment/health                                      200  [i-0ea1ce56a1adaf98f]
+
+2. Equipment CRUD and validation
+  PASS  POST /equipment (create)                                   201  [i-0f2671ccb2633894a]
+  PASS  new equipment is AVAILABLE                                
+  PASS  POST /equipment without category -> 400                    400  [i-0f2671ccb2633894a]
+  PASS  POST /equipment invalid JSON -> 400                        400  [i-0ea1ce56a1adaf98f]
+  PASS  GET /equipment (list)                                      200  [i-0f2671ccb2633894a]
+  PASS  GET /equipment/{id}                                        200  [i-0ea1ce56a1adaf98f]
+  PASS  GET /equipment/{unknown} -> 404                            404  [i-0f2671ccb2633894a]
+  PASS  PUT /equipment/{id} status LOST -> 400                     400  [i-0ea1ce56a1adaf98f]
+
+3. Loan flow (loan-service calls equipment-service)
+  PASS  POST /loans (create)                                       201  [i-0f2671ccb2633894a]
+  PASS  loan copies equipmentName                                 
+  PASS  equipment is now BORROWED                                  200  [i-0f2671ccb2633894a]
+  PASS  equipment status BORROWED                                 
+  PASS  POST /loans same equipment again -> 409                    409  [i-0ea1ce56a1adaf98f]
+  PASS  DELETE borrowed equipment -> 409                           409  [i-0ea1ce56a1adaf98f]
+  PASS  POST /loans unknown equipment -> 404                       404  [i-0f2671ccb2633894a]
+  PASS  POST /loans bad dueDate -> 400                             400  [i-0ea1ce56a1adaf98f]
+  PASS  POST /loans missing fields -> 400                          400  [i-0f2671ccb2633894a]
+  PASS  GET /loans (list)                                          200  [i-0ea1ce56a1adaf98f]
+  PASS  GET /loans/{id}                                            200  [i-0f2671ccb2633894a]
+  PASS  GET /loans/{unknown} -> 404                                404  [i-0ea1ce56a1adaf98f]
+  PASS  PUT /loans/{id} status RETURNED                            200  [i-0ea1ce56a1adaf98f]
+  PASS  loan status RETURNED                                      
+  PASS  equipment is AVAILABLE again                               200  [i-0ea1ce56a1adaf98f]
+  PASS  equipment status AVAILABLE                                
+  PASS  PUT returned loan back to BORROWED -> 409                  409  [i-0f2671ccb2633894a]
+
+4. Input safety
+  PASS  POST /equipment with SQL injection text                    201  [i-0f2671ccb2633894a]
+  PASS  equipment table still readable                             200  [i-0f2671ccb2633894a]
+  PASS  text stored literally                                     
+  PASS  POST /equipment 20 KB body -> 413                          413  [i-0ea1ce56a1adaf98f]
+
+5. Clean up test data
+  PASS  DELETE /loans/{id}                                         200  [i-0ea1ce56a1adaf98f]
+  PASS  GET deleted loan -> 404                                    404  [i-0f2671ccb2633894a]
+  PASS  DELETE /equipment/{id}                                     200  [i-0ea1ce56a1adaf98f]
+  PASS  DELETE /equipment/{sql-injection item}                     200  [i-0f2671ccb2633894a]
+
+Result: 35 passed, 0 failed

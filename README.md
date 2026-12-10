@@ -88,6 +88,7 @@ lablend-aws/
 ├── infra/lablend.yaml       # CloudFormation: VPC, SG, ALB, ASG, RDS, SSM, CloudWatch, SNS
 ├── scripts/
 │   ├── deploy.sh            # deploy atau update stack, menunggu sampai sehat
+│   ├── rolling-update.sh    # ganti instance satu per satu untuk memasang kode baru
 │   ├── cleanup.sh           # hapus stack dan parameter SSM
 │   └── run-on-instances.sh  # jalankan perintah di instance lewat SSM Run Command
 ├── tests/
@@ -132,25 +133,28 @@ TEST_DATABASE_URL=postgresql://lablend:lablend-local@localhost:55432/lablend \
 
 Jika sandbox menolak enkripsi KMS, deploy ulang dengan `ENCRYPT_STORAGE=false bash scripts/deploy.sh`.
 
+Memasang kode baru setelah push ke GitHub: `bash scripts/rolling-update.sh`. Instance diganti satu per satu, dan instance berikutnya baru diganti setelah semua target sehat. Sandbox melarang `StartInstanceRefresh`, jadi skrip ini menggantikannya.
+
 ## Pengujian
 
 Ringkasan dan bukti lengkap ada di [`evidence/README.md`](evidence/README.md).
 
-| # | Uji | Cara |
-|---|---|---|
-| T1 | Fungsional API | `bash tests/test_api.sh <AppUrl>` |
-| T2 | Fungsional UI | Tambah alat, pinjam, tandai kembali, hapus di browser |
-| T3 | Persistensi, restart container | `bash scripts/run-on-instances.sh 'docker restart equipment-service loan-service web'` |
-| T4 | Persistensi, ganti instance | Terminate kedua instance, tunggu Auto Scaling membuat yang baru, data tetap ada |
-| T5 | Keamanan jaringan | `bash tests/security_check.sh` (EC2 dan RDS tidak bisa dihubungi langsung dari internet) |
-| T6 | Keamanan konfigurasi | `bash tests/security_check.sh` (SG, enkripsi, IMDSv2, SecureString, tanpa key SSH, scan secret) |
-| T7 | Keamanan input | Bagian "Input safety" di `test_api.sh` (SQL injection, body 20 KB) |
-| T8 | Gagal, container crash | Proses utama `loan-service` di-`kill -9` lewat Run Command, Docker menghidupkannya lagi (`--restart always`) |
-| T9 | Gagal, instance mati | `bash tests/watch.sh <AppUrl>` sambil terminate satu instance |
-| T10 | Gagal, database reboot | Reboot RDS sambil `watch.sh` berjalan: 503 sementara, lalu pulih |
-| T11 | Gagal, dependency mati | `docker stop equipment-service`: `POST /loans` 503, `GET /loans` tetap 200 |
+| # | Uji | Cara | Hasil di AWS |
+|---|---|---|---|
+| T1 | Fungsional API | `bash tests/test_api.sh <AppUrl>` | 35/35 lulus |
+| T2 | Fungsional UI | Tambah alat, pinjam, tandai kembali, hapus di browser | Berjalan, lihat video |
+| T3 | Persistensi, restart container | `bash scripts/run-on-instances.sh 'docker restart equipment-service loan-service web'` | Data utuh |
+| T4 | Persistensi, ganti instance | Semua instance awal diganti instance baru | Data utuh (5 alat, 2 peminjaman) |
+| T5 | Keamanan jaringan | `bash tests/security_check.sh` (EC2 dan RDS tidak bisa dihubungi langsung dari internet) | Lulus |
+| T6 | Keamanan konfigurasi | `bash tests/security_check.sh` (SG, enkripsi, IMDSv2, SecureString, tanpa key SSH, scan secret) | 21/21 lulus (T5 + T6) |
+| T7 | Keamanan input | Bagian "Input safety" di `test_api.sh` (SQL injection, body 20 KB) | Lulus, 413 untuk body besar |
+| T8 | Gagal, container crash | Proses utama `loan-service` di-`kill -9` lewat Run Command, Docker menghidupkannya lagi (`--restart always`) | Hidup lagi, `RestartCount` 0 → 1 |
+| T9 | Gagal, instance mati | `bash tests/watch.sh <AppUrl>` sambil terminate satu instance | 1 request gagal, lalu 200; pengganti sehat sekitar 4 menit |
+| T10 | Gagal, database reboot | Reboot RDS sambil `watch.sh` berjalan | 503 sekitar 10 detik, lalu pulih tanpa kehilangan data |
+| T11 | Gagal, dependency mati | `docker stop equipment-service`: `POST /loans` 503, `GET /loans` tetap 200 | Sesuai harapan, pulih sendiri |
+| T12 | Update tanpa downtime | `bash scripts/rolling-update.sh` sambil `watch.sh` berjalan | 0 request gagal |
 
-Unit test: 20 test `equipment-service`, 33 test `loan-service`, dijalankan terhadap PostgreSQL 16.
+Unit test: 21 test `equipment-service`, 34 test `loan-service`, dijalankan terhadap PostgreSQL 16. Di AWS dipakai RDS PostgreSQL 16.13.
 
 ## Keamanan
 
@@ -165,7 +169,7 @@ Unit test: 20 test `equipment-service`, 33 test `loan-service`, dijalankan terha
 | Hardening instance | IMDSv2 wajib, container berjalan sebagai user non-root |
 | Aplikasi | Parameterized SQL, validasi input, batas body 16 KB, error tanpa detail internal, header CSP/X-Frame-Options/nosniff di UI |
 
-Keterbatasan yang diakui: belum ada HTTPS karena sandbox tidak mengizinkan mendaftarkan domain dan sertifikat, dan belum ada login pengguna. Keduanya pekerjaan lanjutan (ACM + Route 53, Amazon Cognito).
+Keterbatasan yang diakui: belum ada HTTPS karena sandbox tidak mengizinkan mendaftarkan domain dan sertifikat, sehingga browser menandai halaman sebagai "Not secure" (Chrome dapat menampilkan peringatan sebelum membuka alamat HTTP), dan belum ada login pengguna. Keduanya pekerjaan lanjutan (ACM + Route 53, Amazon Cognito).
 
 ## Trade-off dan keterbatasan
 
@@ -174,6 +178,7 @@ Keterbatasan yang diakui: belum ada HTTPS karena sandbox tidak mengizinkan menda
 - **RDS Single-AZ**: Multi-AZ tidak diizinkan sandbox. Reboot atau gangguan RDS menyebabkan 503 sementara (diuji di T10).
 - **Satu database untuk dua service**: lebih murah, tetapi tidak sepenuhnya mandiri. Setiap service hanya mengakses tabelnya sendiri.
 - **Health check ALB memakai liveness, bukan readiness**: Auto Scaling ikut memakai health check ALB untuk ketiga target group. Saat uji coba, health check yang ikut mengecek database membuat instance yang sehat diganti ketika sebuah dependency mati lebih dari 20 detik. Karena itu ALB sekarang hanya mengecek apakah proses hidup (`/health/live`); gangguan database ditangani aplikasi dengan respons 503, bukan dengan mengganti instance.
+- **Kegagalan instance mendadak**: ALB baru mengeluarkan instance setelah dua health check gagal (interval 5 detik), sehingga beberapa request bisa gagal dalam jeda itu (T9: 1 request). Penggantian terencana lewat `rolling-update.sh` tidak menimbulkan error karena ALB menguras koneksi dulu (T12).
 - **Konsistensi antar-service**: pinjam alat mengubah status alat lalu menyimpan peminjaman; jika penyimpanan gagal, status alat dikembalikan (kompensasi). Tidak ada transaksi terdistribusi.
 
 ## Membersihkan resource

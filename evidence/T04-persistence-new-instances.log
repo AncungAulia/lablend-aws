@@ -1,0 +1,11 @@
+# T4 persistence across instance replacement, 2026-12-10 11:35 UTC
+Instances at first deploy (11:14 UTC): i-0ea1ce56a1adaf98f (us-east-1b), i-0f2671ccb2633894a (us-east-1a)
+- i-0ea1ce56a1adaf98f was replaced by Auto Scaling at 11:26 UTC after failing ELB health checks (see T11 notes)
+- i-0f2671ccb2633894a was terminated on purpose at 11:30 UTC (T9)
+Instances now (both launched after the data was written):
+i-014a8bb306451fa27	us-east-1b	InService
+i-053d5324a3a3218be	us-east-1a	InService
+
+Data written at 11:23 UTC (before any replacement): equipment 5, loans 2, loanIds 6a461c17 7dc4e6a7
+Data now:                                           equipment: "count":5  loans: "count":2  loanIds: 6a461c17 7dc4e6a7 
+Result: no instance that wrote the data still exists, and every record is still there, because the data lives in Amazon RDS, not on EC2.
