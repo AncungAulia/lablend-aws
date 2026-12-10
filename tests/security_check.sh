@@ -8,6 +8,8 @@
 # Needs: aws cli, curl, git. Every check prints PASS or FAIL.
 
 set -u
+# Git Bash on Windows rewrites "/lablend/..." into a Windows path; harmless elsewhere.
+export MSYS_NO_PATHCONV=1
 STACK="${1:-lablend}"
 REGION="${AWS_REGION:-us-east-1}"
 PARAM_NAME="/lablend/db-password"
@@ -96,11 +98,18 @@ profile=$(aws ec2 describe-launch-template-versions --region "$REGION" --launch-
 echo; echo "5. Secrets in the repository"
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 pattern='AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|aws_secret_access_key|aws_session_token|BEGIN (RSA |OPENSSH |EC )?PRIVATE KEY'
-hits=$(git -C "$REPO_DIR" grep -nIE "$pattern" -- . ':!tests/security_check.sh' || true)
-if [[ -z "$hits" ]]; then ok "No AWS keys, session tokens or private keys in tracked files"
-else bad "Possible secrets found"; printf '%s\n' "$hits" | sed 's/^/        /'; fi
-hits=$(git -C "$REPO_DIR" log -p --all -- . ':!tests/security_check.sh' | grep -cE "$pattern" || true)
-[[ "$hits" == 0 ]] && ok "No AWS keys or private keys anywhere in git history" || bad "$hits suspicious line(s) in git history"
+if ! cd "$REPO_DIR" || ! git rev-parse --git-dir >/dev/null 2>&1; then
+  bad "Could not open the git repository at $REPO_DIR"
+else
+  # git grep exits 1 when nothing matches; any other status is an error.
+  hits=$(git grep -nIE "$pattern" -- . ':!tests/security_check.sh'); status=$?
+  if [[ $status -eq 1 ]]; then ok "No AWS keys, session tokens or private keys in tracked files ($(git ls-files | wc -l) files)"
+  elif [[ $status -eq 0 ]]; then bad "Possible secrets found"; printf '%s\n' "$hits" | sed 's/^/        /'
+  else bad "git grep failed (status $status)"; fi
+  hits=$(git log -p --all -- . ':!tests/security_check.sh' | grep -cE "$pattern")
+  [[ "$hits" == 0 ]] && ok "No AWS keys or private keys anywhere in git history ($(git rev-list --all --count) commits)" \
+    || bad "$hits suspicious line(s) in git history"
+fi
 
 echo
 echo "Result: $PASS passed, $FAIL failed"

@@ -7,6 +7,8 @@
 # Then press "End Lab" in AWS Academy.
 
 set -euo pipefail
+# Git Bash on Windows rewrites "/lablend/..." into a Windows path; harmless elsewhere.
+export MSYS_NO_PATHCONV=1
 REGION="${AWS_REGION:-us-east-1}"
 STACK="${STACK:-lablend}"
 PARAM_NAME="/lablend/db-password"

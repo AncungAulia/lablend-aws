@@ -8,6 +8,8 @@
 # Takes about 15 minutes (most of it is RDS). Safe to run again: it updates the stack.
 
 set -euo pipefail
+# Git Bash on Windows rewrites "/lablend/..." into a Windows path; harmless elsewhere.
+export MSYS_NO_PATHCONV=1
 REGION="${AWS_REGION:-us-east-1}"
 STACK="${STACK:-lablend}"
 PARAM_NAME="/lablend/db-password"
@@ -16,6 +18,8 @@ BRANCH="${BRANCH:-master}"
 ALERT_EMAIL="${ALERT_EMAIL:-}"
 ENCRYPT_STORAGE="${ENCRYPT_STORAGE:-true}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+TEMPLATE="$ROOT/infra/lablend.yaml"
+if command -v cygpath >/dev/null 2>&1; then TEMPLATE=$(cygpath -m "$TEMPLATE"); fi
 
 step() { printf '\n==> %s\n' "$1"; }
 
@@ -41,7 +45,7 @@ echo "PostgreSQL $DB_VERSION"
 step "Deploying stack $STACK (about 15 minutes)"
 aws cloudformation deploy --region "$REGION" \
   --stack-name "$STACK" \
-  --template-file "$ROOT/infra/lablend.yaml" \
+  --template-file "$TEMPLATE" \
   --parameter-overrides \
     "RepoUrl=$REPO_URL" "RepoBranch=$BRANCH" "AlertEmail=$ALERT_EMAIL" \
     "DbEngineVersion=$DB_VERSION" "EncryptStorage=$ENCRYPT_STORAGE" \
@@ -54,17 +58,25 @@ aws cloudformation describe-stacks --region "$REGION" --stack-name "$STACK" \
 APP_URL=$(aws cloudformation describe-stacks --region "$REGION" --stack-name "$STACK" \
   --query "Stacks[0].Outputs[?OutputKey=='AppUrl'].OutputValue" --output text)
 
-step "Waiting for the instances to build the containers and pass health checks"
+step "Waiting until every instance passes the health checks of all three target groups"
+TG_ARNS=$(aws elbv2 describe-target-groups --region "$REGION" \
+  --names lablend-loan-tg lablend-equipment-tg lablend-web-tg --query "TargetGroups[].TargetGroupArn" --output text)
 for i in $(seq 1 60); do
-  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$APP_URL/loans/health" || true)
-  if [[ "$code" == 200 ]]; then
-    echo "Healthy after about $((i * 15)) seconds."
+  states=""
+  for arn in $TG_ARNS; do
+    states+=" $(aws elbv2 describe-target-health --region "$REGION" --target-group-arn "$arn" \
+      --query "TargetHealthDescriptions[].TargetHealth.State" --output text)"
+  done
+  healthy=$(grep -o healthy <<<"$states" | wc -l)
+  total=$(wc -w <<<"$states")
+  if [[ "$total" -ge 6 && "$healthy" -eq "$total" ]]; then
+    echo "All $total targets healthy after about $((i * 15)) seconds."
     echo
     echo "LabLend is up:  $APP_URL"
     echo "Next:           bash tests/test_api.sh $APP_URL"
     exit 0
   fi
-  echo "  [$((i * 15))s] /loans/health -> ${code:-no reply}, waiting..."
+  echo "  [$((i * 15))s] $healthy of $total targets healthy, waiting..."
   sleep 15
 done
 echo "Not healthy after 15 minutes. Check: EC2 > Target groups, and /var/log/lablend-bootstrap.log via Session Manager."
