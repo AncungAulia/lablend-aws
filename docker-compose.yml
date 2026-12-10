@@ -10,6 +10,7 @@ services:
       POSTGRES_DB: lablend
       POSTGRES_USER: lablend
       POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD:-lablend-local}
+    ports: ["55432:5432"]   # for running the pytest suites from the host
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:

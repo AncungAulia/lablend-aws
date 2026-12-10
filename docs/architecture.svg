@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f2937"/>
+    </marker>
+    <marker id="arrow-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c2410c"/>
+    </marker>
+    <style>
+      .t { fill:#111827; font-size:15px; }
+      .s { fill:#4b5563; font-size:13px; }
+      .h { font-weight:700; }
+      .lbl { font-size:13px; font-weight:600; }
+      .req { stroke:#1f2937; stroke-width:2; fill:none; marker-end:url(#arrow); }
+      .ops { stroke:#c2410c; stroke-width:1.8; fill:none; stroke-dasharray:6 4; marker-end:url(#arrow-o); }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1080" fill="#ffffff"/>
+
+  <!-- title -->
+  <text x="40" y="48" font-size="28" font-weight="700" fill="#004266">LabLend on AWS (as-built)</text>
+  <text x="40" y="76" class="s" font-size="15">Campus lab equipment lending. AWS Academy Cloud Foundations sandbox, region us-east-1, one CloudFormation stack "lablend"</text>
+
+  <!-- outside AWS -->
+  <rect x="30" y="420" width="170" height="100" rx="10" fill="#f3f4f6" stroke="#374151" stroke-width="2"/>
+  <text x="115" y="458" text-anchor="middle" class="t h">Users</text>
+  <text x="115" y="480" text-anchor="middle" class="s">Browser (web UI)</text>
+  <text x="115" y="498" text-anchor="middle" class="s">curl / test scripts</text>
+
+  <rect x="30" y="700" width="170" height="100" rx="10" fill="#f3f4f6" stroke="#374151" stroke-width="2"/>
+  <text x="115" y="738" text-anchor="middle" class="t h">GitHub</text>
+  <text x="115" y="760" text-anchor="middle" class="s">lablend-aws (public)</text>
+  <text x="115" y="778" text-anchor="middle" class="s">code + Dockerfiles</text>
+
+  <!-- AWS cloud -->
+  <rect x="225" y="100" width="1350" height="930" rx="14" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+  <rect x="225" y="100" width="210" height="34" rx="8" fill="#111827"/>
+  <text x="240" y="123" fill="#ffffff" font-size="15" font-weight="700">AWS Cloud, us-east-1</text>
+
+  <!-- VPC -->
+  <rect x="260" y="150" width="900" height="855" rx="12" fill="#faf5ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="278" y="176" fill="#6d28d9" class="lbl">VPC lablend-vpc 10.0.0.0/16</text>
+  <rect x="246" y="450" width="36" height="40" rx="6" fill="#7c3aed"/>
+  <text x="264" y="475" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">IGW</text>
+
+  <!-- AZ columns -->
+  <rect x="290" y="190" width="420" height="800" rx="10" fill="none" stroke="#9ca3af" stroke-dasharray="5 5"/>
+  <text x="305" y="212" class="s">Availability Zone us-east-1a</text>
+  <rect x="725" y="190" width="420" height="800" rx="10" fill="none" stroke="#9ca3af" stroke-dasharray="5 5"/>
+  <text x="740" y="212" class="s">Availability Zone us-east-1b</text>
+
+  <!-- public subnets -->
+  <rect x="300" y="225" width="400" height="470" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="315" y="246" fill="#15803d" class="lbl">Public subnet 10.0.1.0/24</text>
+  <rect x="735" y="225" width="400" height="470" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="750" y="246" fill="#15803d" class="lbl">Public subnet 10.0.2.0/24</text>
+
+  <!-- ALB -->
+  <rect x="330" y="265" width="775" height="74" rx="10" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+  <text x="717" y="292" text-anchor="middle" class="t h">Application Load Balancer  lablend-alb  (HTTP :80)</text>
+  <text x="717" y="314" text-anchor="middle" class="s">path routing   /loans* to :8080   /equipment* to :8081   everything else to :8082 (web)</text>
+  <text x="717" y="331" text-anchor="middle" class="s">SG lablend-alb-sg  inbound 80 from 0.0.0.0/0</text>
+
+  <!-- ASG -->
+  <rect x="315" y="365" width="805" height="315" rx="10" fill="none" stroke="#ea580c" stroke-width="2" stroke-dasharray="8 5"/>
+
+  <!-- EC2 a -->
+  <rect x="335" y="400" width="345" height="265" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="507" y="424" text-anchor="middle" class="t h">EC2 t3.micro  Amazon Linux 2023</text>
+  <text x="507" y="443" text-anchor="middle" class="s">Docker, LabInstanceProfile, IMDSv2, gp2 encrypted</text>
+  <rect x="355" y="458" width="305" height="44" rx="6" fill="#ffffff" stroke="#004266" stroke-width="1.5"/>
+  <text x="507" y="485" text-anchor="middle" class="t">web (nginx, static UI)   :8082</text>
+  <rect x="355" y="512" width="305" height="44" rx="6" fill="#e0f2fe" stroke="#004266" stroke-width="1.5"/>
+  <text x="507" y="539" text-anchor="middle" class="t">loan-service (Flask)   :8080</text>
+  <rect x="355" y="580" width="305" height="44" rx="6" fill="#e0f2fe" stroke="#004266" stroke-width="1.5"/>
+  <text x="507" y="607" text-anchor="middle" class="t">equipment-service (Flask)   :8081</text>
+  <path d="M507,556 L507,578" class="req"/>
+  <text x="515" y="572" class="s">HTTP</text>
+  <text x="507" y="648" text-anchor="middle" class="s" font-size="12">SG lablend-app-sg: 8080-8082 from ALB only, no SSH</text>
+
+  <!-- EC2 b -->
+  <rect x="755" y="400" width="345" height="265" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="927" y="424" text-anchor="middle" class="t h">EC2 t3.micro  Amazon Linux 2023</text>
+  <text x="927" y="443" text-anchor="middle" class="s">same launch template lablend-app</text>
+  <rect x="775" y="458" width="305" height="44" rx="6" fill="#ffffff" stroke="#004266" stroke-width="1.5"/>
+  <text x="927" y="485" text-anchor="middle" class="t">web (nginx, static UI)   :8082</text>
+  <rect x="775" y="512" width="305" height="44" rx="6" fill="#e0f2fe" stroke="#004266" stroke-width="1.5"/>
+  <text x="927" y="539" text-anchor="middle" class="t">loan-service (Flask)   :8080</text>
+  <rect x="775" y="580" width="305" height="44" rx="6" fill="#e0f2fe" stroke="#004266" stroke-width="1.5"/>
+  <text x="927" y="607" text-anchor="middle" class="t">equipment-service (Flask)   :8081</text>
+  <path d="M927,556 L927,578" class="req"/>
+  <text x="935" y="572" class="s">HTTP</text>
+  <text x="927" y="648" text-anchor="middle" class="s" font-size="12">containers restart automatically (--restart always)</text>
+
+  <!-- ALB to EC2 -->
+  <path d="M610,339 L610,398" class="req"/>
+  <path d="M1030,339 L1030,398" class="req"/>
+  <rect x="326" y="371" width="540" height="22" fill="#f0fdf4"/>
+  <text x="332" y="387" fill="#c2410c" class="lbl">Auto Scaling group lablend-asg   min 2, max 4, ELB health checks, target tracking CPU 60%</text>
+
+  <!-- private subnets -->
+  <rect x="300" y="715" width="400" height="265" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="315" y="736" fill="#1d4ed8" class="lbl">Private subnet 10.0.11.0/24 (no internet route)</text>
+  <rect x="735" y="715" width="400" height="265" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="750" y="736" fill="#1d4ed8" class="lbl">Private subnet 10.0.12.0/24 (no internet route)</text>
+
+  <rect x="335" y="770" width="345" height="160" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="507" y="800" text-anchor="middle" class="t h">Amazon RDS PostgreSQL 16</text>
+  <text x="507" y="822" text-anchor="middle" class="s">lablend-db, db.t3.micro, 20 GB gp2</text>
+  <text x="507" y="842" text-anchor="middle" class="s">encrypted at rest, not publicly accessible</text>
+  <text x="507" y="862" text-anchor="middle" class="s">tables: equipment, loans  (1-day backups)</text>
+  <text x="507" y="900" text-anchor="middle" class="s">SG lablend-db-sg  inbound 5432 from app SG only</text>
+
+  <text x="935" y="840" text-anchor="middle" class="s">DB subnet group, second AZ</text>
+  <text x="935" y="860" text-anchor="middle" class="s">(Single-AZ: Multi-AZ is not allowed in the sandbox)</text>
+
+  <path d="M507,665 L507,768" class="req"/>
+  <text x="515" y="709" class="s">SQL :5432</text>
+  <path d="M927,665 C927,740 760,760 682,800" class="req"/>
+  <text x="845" y="709" class="s">SQL :5432</text>
+
+  <!-- users to ALB -->
+  <path d="M200,470 L244,470" class="req"/>
+  <path d="M282,470 C300,470 300,302 328,302" class="req"/>
+  <text x="204" y="458" class="s" font-size="12">HTTP 80</text>
+
+  <!-- GitHub to EC2 -->
+  <path d="M200,740 C270,740 290,640 333,620" class="ops"/>
+  <text x="30" y="822" fill="#c2410c" font-size="12">git clone + docker build</text>
+  <text x="30" y="838" fill="#c2410c" font-size="12">at boot (no ECR in sandbox)</text>
+
+  <!-- regional services column -->
+  <rect x="1190" y="160" width="360" height="90" rx="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+  <text x="1370" y="192" text-anchor="middle" class="t h">SSM Parameter Store</text>
+  <text x="1370" y="214" text-anchor="middle" class="s">/lablend/db-password (SecureString)</text>
+  <text x="1370" y="232" text-anchor="middle" class="s">read at boot through LabRole</text>
+
+  <rect x="1190" y="275" width="360" height="80" rx="10" fill="#fdf2f8" stroke="#be185d" stroke-width="2"/>
+  <text x="1370" y="306" text-anchor="middle" class="t h">CloudWatch Logs</text>
+  <text x="1370" y="328" text-anchor="middle" class="s">/lablend/app, one stream per container</text>
+
+  <rect x="1190" y="380" width="360" height="80" rx="10" fill="#fdf2f8" stroke="#be185d" stroke-width="2"/>
+  <text x="1370" y="411" text-anchor="middle" class="t h">CloudWatch alarm</text>
+  <text x="1370" y="433" text-anchor="middle" class="s">lablend-unhealthy-hosts (UnHealthyHostCount)</text>
+
+  <rect x="1190" y="485" width="360" height="70" rx="10" fill="#fdf2f8" stroke="#be185d" stroke-width="2"/>
+  <text x="1370" y="514" text-anchor="middle" class="t h">Amazon SNS</text>
+  <text x="1370" y="536" text-anchor="middle" class="s">lablend-alerts (optional e-mail)</text>
+  <path d="M1370,460 L1370,483" class="req"/>
+
+  <rect x="1190" y="600" width="360" height="100" rx="10" fill="#f9fafb" stroke="#374151" stroke-width="2"/>
+  <text x="1370" y="630" text-anchor="middle" class="t h">AWS CloudFormation</text>
+  <text x="1370" y="652" text-anchor="middle" class="s">stack lablend from infra/lablend.yaml</text>
+  <text x="1370" y="672" text-anchor="middle" class="s">scripts/deploy.sh and cleanup.sh</text>
+  <text x="1370" y="690" text-anchor="middle" class="s">run from CloudShell</text>
+
+  <rect x="1190" y="725" width="360" height="100" rx="10" fill="#f9fafb" stroke="#374151" stroke-width="2"/>
+  <text x="1370" y="755" text-anchor="middle" class="t h">IAM (pre-created by the lab)</text>
+  <text x="1370" y="777" text-anchor="middle" class="s">LabRole via LabInstanceProfile</text>
+  <text x="1370" y="797" text-anchor="middle" class="s">no access keys on instances or in code</text>
+
+  <rect x="1190" y="850" width="360" height="90" rx="10" fill="#f9fafb" stroke="#374151" stroke-width="2"/>
+  <text x="1370" y="880" text-anchor="middle" class="t h">Systems Manager</text>
+  <text x="1370" y="902" text-anchor="middle" class="s">Session Manager and Run Command</text>
+  <text x="1370" y="920" text-anchor="middle" class="s">admin access without SSH</text>
+
+  <!-- EC2 to regional services -->
+  <path d="M1100,430 C1150,430 1150,205 1188,205" class="ops"/>
+  <path d="M1100,470 C1160,470 1150,315 1188,315" class="ops"/>
+  <path d="M1105,302 C1150,302 1150,420 1188,420" class="ops"/>
+  <text x="1112" y="294" fill="#c2410c" font-size="12">metrics</text>
+  <path d="M1188,895 C1140,895 1140,640 1102,640" class="ops"/>
+
+  <!-- legend -->
+  <line x1="40" y1="1055" x2="80" y2="1055" class="req"/>
+  <text x="90" y="1060" class="s">request path</text>
+  <line x1="200" y1="1055" x2="240" y2="1055" class="ops"/>
+  <text x="250" y="1060" class="s">deploy, secrets, logs, monitoring, admin</text>
+  <text x="560" y="1060" class="s">All traffic from the internet enters through the ALB only. Instances and the database accept connections only from the security group in front of them.</text>
+</svg>
