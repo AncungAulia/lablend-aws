@@ -67,7 +67,7 @@ for i in $(seq 1 60); do
     states+=" $(aws elbv2 describe-target-health --region "$REGION" --target-group-arn "$arn" \
       --query "TargetHealthDescriptions[].TargetHealth.State" --output text)"
   done
-  healthy=$(grep -o healthy <<<"$states" | wc -l)
+  healthy=$(tr " \t" "\n\n" <<<"$states" | grep -cx healthy || true)
   total=$(wc -w <<<"$states")
   if [[ "$total" -ge 6 && "$healthy" -eq "$total" ]]; then
     echo "All $total targets healthy after about $((i * 15)) seconds."
